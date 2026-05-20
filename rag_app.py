@@ -28,7 +28,7 @@ def load_mock_answers():
 EVAL_MOCKS = load_mock_answers()
 
 class RAGApp:
-    def __init__(self, llm_type="ollama", model_name=None, base_url="http://localhost:11434", api_key=None, inject_bug=False):
+    def __init__(self, llm_type="ollama", model_name=None, base_url="http://localhost:11434", api_key=None, inject_bug=True):
         self.llm_type = llm_type
         self.base_url = base_url
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY")
