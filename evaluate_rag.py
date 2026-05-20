@@ -422,11 +422,22 @@ def main():
         else:
             engine = "mock"
 
+    # Check if bug is enabled in RAGApp configuration
+    inject_bug = args.inject_bug
+    try:
+        from rag_app import RAGApp
+        temp_rag = RAGApp(llm_type="mock")
+        if temp_rag.inject_bug:
+            inject_bug = True
+            print(f"{RED}[INFO] Detected RAG application has inject_bug=True in the codebase. Activating bug simulation.{RESET}")
+    except Exception as e:
+        pass
+
     # Run evaluation
     if args.simulate or engine == "mock":
-        results = run_simulation_eval(args.threshold, args.inject_bug)
+        results = run_simulation_eval(args.threshold, inject_bug)
     else:
-        results = run_real_eval(engine, args.threshold, args.inject_bug)
+        results = run_real_eval(engine, args.threshold, inject_bug)
 
     # Exit code based on status
     if results["status"] == "PASS":

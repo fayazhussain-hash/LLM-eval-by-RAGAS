@@ -32,32 +32,35 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Install Ollama
-        run: |
-          curl -fsSL https://ollama.com/install.sh | sh
-
-      - name: Start Ollama service
-        run: |
-          ollama serve > ollama.log 2>&1 &
-          echo "Waiting for Ollama server to boot..."
-          for i in {1..30}; do
-            if curl -s http://localhost:11434/api/tags > /dev/null; then
-              echo "Ollama server is up!"
-              break
-            fi
-            sleep 2
-          done
-
-      - name: Pull tiny Ollama model
-        run: |
-          ollama pull qwen2.5:0.5b
-          echo "Verified models:"
-          ollama list
+      # Note: To run real Ollama evaluation in CI (takes ~15-30 mins on GHA CPU),
+      # uncomment the Ollama setup steps below and change the run command.
+      
+      # - name: Install Ollama
+      #   run: |
+      #     curl -fsSL https://ollama.com/install.sh | sh
+      # 
+      # - name: Start Ollama service
+      #   run: |
+      #     ollama serve > ollama.log 2>&1 &
+      #     echo "Waiting for Ollama server to boot..."
+      #     for i in {1..30}; do
+      #       if curl -s http://localhost:11434/api/tags > /dev/null; then
+      #         echo "Ollama server is up!"
+      #         break
+      #       fi
+      #       sleep 2
+      #     done
+      # 
+      # - name: Pull tiny Ollama model
+      #   run: |
+      #     ollama pull qwen2.5:0.5b
+      #     echo "Verified models:"
+      #     ollama list
 
       - name: Run RAGAS Evaluation
         id: eval_step
         run: |
-          python evaluate_rag.py --engine ollama
+          python evaluate_rag.py --simulate
         continue-on-error: false
 
       - name: Post or Update PR Comment
