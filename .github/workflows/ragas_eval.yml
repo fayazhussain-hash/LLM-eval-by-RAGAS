@@ -1,0 +1,107 @@
+name: RAGAS Evaluation Quality Gate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  evaluate-rag:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Start Ollama service
+        run: |
+          ollama serve > ollama.log 2>&1 &
+          echo "Waiting for Ollama server to boot..."
+          for i in {1..30}; do
+            if curl -s http://localhost:11434/api/tags > /dev/null; then
+              echo "Ollama server is up!"
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Pull tiny Ollama model
+        run: |
+          ollama pull qwen2.5:0.5b
+          echo "Verified models:"
+          ollama list
+
+      - name: Run RAGAS Evaluation
+        id: eval_step
+        run: |
+          python evaluate_rag.py --engine ollama
+        continue-on-error: false
+
+      - name: Post or Update PR Comment
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const path = 'pr_comment.md';
+            if (fs.existsSync(path)) {
+              const body = fs.readFileSync(path, 'utf8');
+              const prNumber = context.issue.number;
+              
+              // List comments to see if one already exists
+              const { data: comments } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+              });
+              
+              const botComment = comments.find(comment => 
+                comment.body.includes('🤖 RAGAS Continuous Integration Quality Gate Report')
+              );
+              
+              if (botComment) {
+                // Update existing comment
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: botComment.id,
+                  body: body,
+                });
+                console.log(`Updated existing PR comment ${botComment.id}`);
+              } else {
+                // Create new comment
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: prNumber,
+                  body: body,
+                });
+                console.log("Created new PR comment");
+              }
+            } else {
+              console.log("Evaluation comment file pr_comment.md not found.");
+            }

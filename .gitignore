@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Ragas Reports & Local Cache
+pr_comment.md
+dashboard.html
+.chroma/
+.sentence_transformers/
+*.log
+
+# Windows
+Thumbs.db
+Ehthumbs.db
+Desktop.ini

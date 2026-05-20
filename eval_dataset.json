@@ -1,0 +1,62 @@
+[
+  {
+    "question": "What protocol does AetherDB use for consensus?",
+    "ground_truth": "AetherDB uses the Raft-based consensus protocol to guarantee high availability and database consistency."
+  },
+  {
+    "question": "What are the roles of Coordinator nodes in AetherDB?",
+    "ground_truth": "Coordinator nodes are responsible for query parsing, authentication, request routing, and transaction coordination. They do not store data shards."
+  },
+  {
+    "question": "On which port do AetherDB Coordinator nodes listen by default?",
+    "ground_truth": "By default, Coordinator nodes listen for client connections on port 18450."
+  },
+  {
+    "question": "What port do AetherDB Worker nodes use for internal communication?",
+    "ground_truth": "Worker nodes communicate internally with each other and with coordinators using port 18451 for data replication and consensus heartbeats."
+  },
+  {
+    "question": "What are the three write concern levels supported by AetherDB?",
+    "ground_truth": "AetherDB supports three write concern levels: AETHER_LOCAL, AETHER_REPLICATED, and AETHER_STRONG."
+  },
+  {
+    "question": "How is a write acknowledged under the AETHER_LOCAL write concern level?",
+    "ground_truth": "Under AETHER_LOCAL, the write is acknowledged as soon as it is written to the local page cache of the primary Worker node."
+  },
+  {
+    "question": "What is the risk associated with using AETHER_LOCAL write concern?",
+    "ground_truth": "The risk is data loss if the node crashes before the data is flushed to disk."
+  },
+  {
+    "question": "How does the AETHER_STRONG write concern guarantee durability?",
+    "ground_truth": "AETHER_STRONG acknowledges writes only after they have been committed and flushed to non-volatile disk storage across all active Worker nodes in the replica set, ensuring strict serializability."
+  },
+  {
+    "question": "What indexing algorithm is used by VectorIndex in AetherDB?",
+    "ground_truth": "VectorIndex implements the HNSW (Hierarchical Navigable Small World) algorithm."
+  },
+  {
+    "question": "What is the maximum dimension count supported by VectorIndex?",
+    "ground_truth": "The maximum supported dimension count is 1536."
+  },
+  {
+    "question": "How does the TimeIndex optimize time-series queries?",
+    "ground_truth": "TimeIndex automatically shards documents into 1-hour time-based partitions on disk based on a specified timestamp field, allowing fast time-range queries."
+  },
+  {
+    "question": "What query language format does AetherDB use?",
+    "ground_truth": "AetherDB uses AEQL (Aether Query Language), which is a JSON-based querying format."
+  },
+  {
+    "question": "What is the maximum document size limit in AetherDB?",
+    "ground_truth": "The maximum individual document size allowed in AetherDB is 16 megabytes (16MB)."
+  },
+  {
+    "question": "What exception is thrown if a document exceeds the maximum size limit?",
+    "ground_truth": "Exceeding the document size limit triggers a PayloadTooLargeException."
+  },
+  {
+    "question": "What are the pricing and uptime guarantees for the Scale Tier of AetherDB?",
+    "ground_truth": "The Scale Tier costs $99/month, includes up to 500GB of storage, dedicated coordinators, and a 99.9% uptime SLA guarantee."
+  }
+]
